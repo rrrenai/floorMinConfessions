@@ -1,0 +1,151 @@
+@import 'tailwindcss';
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scrollbar-width: none;
+  }
+
+  body {
+    background-color: rgb(24, 3, 43);
+    box-shadow: rgba(0, 0, 0, 0.25) 0 4px 4px 0;
+  }
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes date-orbit {
+  0%,
+  100% {
+    transform: rotate(18deg) scaleY(0.72);
+  }
+
+  50% {
+    transform: rotate(21deg) scaleY(0.69);
+  }
+}
+
+@keyframes date-orbit-reverse {
+  0%,
+  100% {
+    transform: rotate(-48deg) scaleY(0.58);
+  }
+
+  50% {
+    transform: rotate(-45deg) scaleY(0.61);
+  }
+}
+
+@keyframes electron-trace {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes electron-trace-reverse {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes electron-depth {
+  0%,
+  100% {
+    filter: blur(0);
+    opacity: 1;
+    scale: 1.25;
+  }
+
+  45%,
+  55% {
+    filter: blur(1px);
+    opacity: 0.12;
+    scale: 0.55;
+  }
+}
+
+.date-card-shine::before {
+  position: absolute;
+  z-index: 1;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(
+    105deg,
+    rgb(221 214 254 / 0.78) 0%,
+    rgb(196 181 253 / 0.42) 24%,
+    transparent 62%
+  );
+  content: '';
+  pointer-events: none;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+.group:hover .date-orbit {
+  animation: date-orbit 4.5s ease-in-out infinite;
+}
+
+.group:hover .date-orbit-reverse {
+  animation: date-orbit-reverse 5.5s ease-in-out infinite;
+}
+
+.group:hover .date-electron-track {
+  animation: electron-trace 9s linear infinite;
+  animation-delay: var(--orbit-delay);
+}
+
+.group:hover .date-electron-track-opposite {
+  animation: electron-trace 9s linear infinite;
+  animation-delay: calc(var(--orbit-delay) - 4.5s);
+}
+
+.group:hover .date-electron-track-slow {
+  animation: electron-trace-reverse 12s linear infinite;
+  animation-delay: var(--orbit-delay);
+}
+
+.group:hover .date-electron-track-slow-opposite {
+  animation: electron-trace-reverse 12s linear infinite;
+  animation-delay: calc(var(--orbit-delay) - 6s);
+}
+
+.group:hover .date-electron {
+  animation: electron-depth 9s ease-in-out infinite;
+  animation-delay: var(--orbit-delay);
+}
+
+.group:hover .date-electron-opposite {
+  animation: electron-depth 9s ease-in-out infinite;
+  animation-delay: calc(var(--orbit-delay) - 4.5s);
+}
+
+.group:hover .date-electron-slow {
+  animation: electron-depth 12s ease-in-out infinite;
+  animation-delay: var(--orbit-delay);
+}
+
+.group:hover .date-electron-slow-opposite {
+  animation: electron-depth 12s ease-in-out infinite;
+  animation-delay: calc(var(--orbit-delay) - 6s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .group:hover .date-orbit,
+  .group:hover .date-orbit-reverse,
+  .group:hover .date-electron-track,
+  .group:hover .date-electron-track-opposite,
+  .group:hover .date-electron-track-slow,
+  .group:hover .date-electron-track-slow-opposite,
+  .group:hover .date-electron,
+  .group:hover .date-electron-opposite,
+  .group:hover .date-electron-slow,
+  .group:hover .date-electron-slow-opposite {
+    animation: none;
+  }
+}

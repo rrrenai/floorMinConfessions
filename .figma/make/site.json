@@ -1,0 +1,10 @@
+{
+  "description": "A blank website with no content or functionality, ready to be customized for any purpose.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
