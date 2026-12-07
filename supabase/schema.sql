@@ -8,6 +8,7 @@ create table public.daily_entries (
 );
 
 alter table public.daily_entries enable row level security;
+grant select on table public.daily_entries to authenticated;
 
 create policy "Owners can read revealed daily entries"
 on public.daily_entries
