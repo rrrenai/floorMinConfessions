@@ -64,6 +64,20 @@ function getSpotifyTrackId(spotifyUrl: string) {
   }
 }
 
+function getGoogleDrivePreviewUrl(sharedUrl: string) {
+  try {
+    const url = new URL(sharedUrl);
+    if (url.protocol !== "https:" || url.hostname !== "drive.google.com") return null;
+
+    const fileId = url.pathname.match(/^\/file\/d\/([^/]+)/)?.[1] ?? url.searchParams.get("id");
+    if (!fileId || !/^[\w-]+$/.test(fileId)) return null;
+
+    return `https://drive.google.com/file/d/${fileId}/preview`;
+  } catch {
+    return null;
+  }
+}
+
 function HoldToRevealQuestion({ question }: { question: string }) {
   const [phase, setPhase] = useState<"idle" | "holding" | "revealed">("idle");
   const holdTimer = useRef<number | null>(null);
@@ -486,8 +500,6 @@ export default function App() {
   const [dailyEntries, setDailyEntries] = useState<Record<string, DailyEntry>>({});
   const [entriesLoading, setEntriesLoading] = useState(false);
   const [entriesError, setEntriesError] = useState<string | null>(null);
-  const [videoUrl, setVideoUrl] = useState<string | null>(null);
-  const [videoError, setVideoError] = useState<string | null>(null);
 
   useEffect(() => {
     const handleHashChange = () => setSelectedDate(getDateFromHash());
@@ -574,41 +586,10 @@ export default function App() {
   }, [session]);
 
   const selectedEntry = selectedDate ? dailyEntries[getDateSlug(selectedDate)] : undefined;
-  const selectedVideoPath = selectedEntry?.video_path;
+  const videoPreviewUrl = selectedEntry ? getGoogleDrivePreviewUrl(selectedEntry.video_path) : null;
   const spotifyTrackId = selectedEntry?.spotify_url
     ? getSpotifyTrackId(selectedEntry.spotify_url)
     : null;
-
-  useEffect(() => {
-    if (!supabase || !session || !selectedVideoPath) {
-      setVideoUrl(null);
-      setVideoError(null);
-      return;
-    }
-
-    let active = true;
-    setVideoUrl(null);
-    setVideoError(null);
-    supabase.storage
-      .from("daily-videos")
-      .createSignedUrl(selectedVideoPath, 3600)
-      .then(({ data, error }) => {
-        if (!active) return;
-        if (error) {
-          setVideoError(error.message);
-          return;
-        }
-        setVideoUrl(data.signedUrl);
-      })
-      .catch((error: unknown) => {
-        if (!active) return;
-        setVideoError(error instanceof Error ? error.message : "Could not load this video.");
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [selectedVideoPath, session]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -956,22 +937,20 @@ export default function App() {
                     <div className="grid gap-4 lg:grid-cols-[1.65fr_1fr]">
                       <article className="overflow-hidden rounded-2xl border border-violet-200/20 bg-violet-200/[0.04] p-3 shadow-[0_24px_80px_rgba(5,0,14,.4)] backdrop-blur-sm">
                         <div className="overflow-hidden rounded-xl border border-violet-200/10 bg-[#090111]">
-                          {videoError ? (
-                            <p className="p-8 text-sm text-rose-100" role="alert">
-                              Could not load this video: {videoError}
-                            </p>
-                          ) : videoUrl ? (
-                            <video
+                          {videoPreviewUrl ? (
+                            <iframe
                               className="aspect-video w-full"
-                              controls
-                              playsInline
-                              preload="metadata"
-                              src={videoUrl}
-                            >
-                              Your browser does not support video playback.
-                            </video>
+                              title="Daily video on Google Drive"
+                              src={videoPreviewUrl}
+                              allow="autoplay; fullscreen"
+                              allowFullScreen
+                              loading="lazy"
+                            />
                           ) : (
-                            <p className="p-8 text-sm text-violet-100/60">Loading video…</p>
+                            <p className="p-8 text-sm text-rose-100" role="alert">
+                              Add a Google Drive share link with access set to “Anyone with the
+                              link” for this video.
+                            </p>
                           )}
                         </div>
                       </article>
