@@ -912,22 +912,23 @@ export default function App() {
             {selectedDate && (
               <section
                 id="daily-page"
-                className="relative border-y border-violet-200/10 bg-[#09010f]/35 px-5 py-24 shadow-[inset_0_30px_80px_rgba(7,0,14,.3)] sm:px-8 lg:px-12 lg:py-32"
+                className="relative border-y border-violet-200/10 bg-[#09010f]/35 px-5 pt-12 pb-24 shadow-[inset_0_30px_80px_rgba(7,0,14,.3)] sm:px-8 sm:pt-16 lg:px-12 lg:pt-20 lg:pb-32"
               >
                 <div
                   className="pointer-events-none absolute inset-0 opacity-30 [background-image:radial-gradient(circle_at_20%_30%,rgba(255,255,255,.8)_0_1px,transparent_1.5px),radial-gradient(circle_at_75%_72%,rgba(196,181,253,.8)_0_1px,transparent_1.4px)] [background-size:220px_190px,280px_240px]"
                   aria-hidden="true"
                 />
                 <div className="mx-auto w-full max-w-7xl">
-                  <div className="mb-10">
-                    <p className="text-[0.65rem] uppercase tracking-[0.24em] text-cyan-100/60">
-                      {selectedDate[2]} · {selectedDate[0]}
-                    </p>
-                    <h1 className="mt-3 text-3xl font-light tracking-wide text-white sm:text-5xl">
-                      {selectedDate[0] === "DEC" ? "December" : "January"} {Number(selectedDate[1])}
-                    </h1>
-                  </div>
-                  <div className="mb-10 flex justify-end">
+                  <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                      <p className="text-[0.65rem] uppercase tracking-[0.24em] text-cyan-100/60">
+                        {selectedDate[2]} · {selectedDate[0]}
+                      </p>
+                      <h1 className="mt-1 text-3xl font-light tracking-wide text-white sm:text-5xl">
+                        {selectedDate[0] === "DEC" ? "December" : "January"}{" "}
+                        {Number(selectedDate[1])}
+                      </h1>
+                    </div>
                     <a
                       href="#calendar"
                       className="w-fit rounded-full border border-violet-200/25 bg-violet-200/[0.035] px-5 py-2.5 text-[0.65rem] uppercase tracking-[0.2em] text-violet-100/60 backdrop-blur-md transition-all duration-300 hover:border-cyan-100/60 hover:text-white hover:shadow-[0_0_26px_rgba(139,92,246,.3)]"
