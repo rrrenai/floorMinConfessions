@@ -43,9 +43,28 @@ const calendarDates = [
 ] as const;
 
 type CalendarDate = (typeof calendarDates)[number];
+const VISITED_DATES_STORAGE_KEY = "flor-minute-confessions-visited-dates";
 
 function getDateSlug([month, day]: CalendarDate) {
   return `${month.toLowerCase()}-${day}`;
+}
+
+function loadVisitedDates() {
+  try {
+    const savedDates = window.localStorage.getItem(VISITED_DATES_STORAGE_KEY);
+    if (!savedDates) return new Set<string>();
+
+    const parsed: unknown = JSON.parse(savedDates);
+    if (Array.isArray(parsed) && parsed.every((date): date is string => typeof date === "string")) {
+      return new Set(parsed);
+    }
+
+    console.error("Saved visited dates are not in the expected format.");
+  } catch (error: unknown) {
+    console.error("Could not load visited dates from local storage.", error);
+  }
+
+  return new Set<string>();
 }
 
 function getSpotifyTrackId(spotifyUrl: string) {
@@ -500,6 +519,7 @@ export default function App() {
   const [dailyEntries, setDailyEntries] = useState<Record<string, DailyEntry>>({});
   const [entriesLoading, setEntriesLoading] = useState(false);
   const [entriesError, setEntriesError] = useState<string | null>(null);
+  const [visitedDates, setVisitedDates] = useState<Set<string>>(loadVisitedDates);
 
   useEffect(() => {
     const handleHashChange = () => setSelectedDate(getDateFromHash());
@@ -591,6 +611,18 @@ export default function App() {
     ? getSpotifyTrackId(selectedEntry.spotify_url)
     : null;
 
+  const markDateVisited = (dateSlug: string) => {
+    if (visitedDates.has(dateSlug)) return;
+
+    const nextVisitedDates = new Set(visitedDates).add(dateSlug);
+    setVisitedDates(nextVisitedDates);
+    try {
+      window.localStorage.setItem(VISITED_DATES_STORAGE_KEY, JSON.stringify([...nextVisitedDates]));
+    } catch (error: unknown) {
+      console.error("Could not save visited dates to local storage.", error);
+    }
+  };
+
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [selectedDate]);
@@ -636,10 +668,10 @@ export default function App() {
       </div>
 
       <header className="relative z-10 border-b border-violet-200/15 bg-[#10021f]/60 shadow-[0_1px_35px_rgba(109,40,217,.12)] backdrop-blur-2xl">
-        <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-5 sm:px-8 lg:px-12">
+        <div className="mx-auto grid w-full max-w-7xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center px-5 py-5 sm:px-8 lg:px-12">
           <a
             href="#calendar"
-            className="group flex items-center gap-3"
+            className="group col-start-1 flex items-center gap-3 justify-self-start"
             aria-label="The Daily Orbit home"
           >
             <span>
@@ -652,7 +684,7 @@ export default function App() {
             </span>
           </a>
 
-          <div className="hidden items-center gap-3 rounded-full border border-violet-200/15 bg-violet-200/[0.04] px-4 py-2 text-[0.65rem] uppercase tracking-[0.2em] text-violet-100/60 sm:flex">
+          <div className="col-start-2 hidden items-center gap-3 rounded-full border border-violet-200/15 bg-violet-200/[0.04] px-4 py-2 text-[0.65rem] uppercase tracking-[0.2em] text-violet-100/60 md:flex">
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full rounded-full bg-cyan-200 opacity-60 shadow-[0_0_12px_rgba(165,243,252,.85)]" />
               <span className="relative m-auto h-1 w-1 rounded-full bg-white" />
@@ -663,7 +695,7 @@ export default function App() {
             <button
               type="button"
               onClick={handleSignOut}
-              className="rounded-full border border-violet-200/20 px-4 py-2 text-[0.65rem] uppercase tracking-[0.16em] text-violet-100/65 transition-colors hover:border-cyan-100/50 hover:text-white"
+              className="col-start-3 justify-self-end rounded-full border border-violet-200/20 px-4 py-2 text-[0.65rem] uppercase tracking-[0.16em] text-violet-100/65 transition-colors hover:border-cyan-100/50 hover:text-white"
             >
               Sign out
             </button>
@@ -770,11 +802,11 @@ export default function App() {
                   >
                     <span className="flex items-center gap-2">
                       <span className="h-2 w-2 rotate-45 border border-cyan-100 bg-cyan-100 shadow-[0_0_9px_rgba(165,243,252,.9)]" />
-                      Revealed
+                      Visited
                     </span>
                     <span className="flex items-center gap-2">
                       <span className="h-2 w-2 rotate-45 border border-violet-200/35" />
-                      Unrevealed
+                      Unvisited
                     </span>
                   </aside>
                 </div>
@@ -800,10 +832,12 @@ export default function App() {
                       const [month, day, weekday] = date;
                       const dateSlug = getDateSlug(date);
                       const revealed = Boolean(dailyEntries[dateSlug]);
+                      const visited = revealed && visitedDates.has(dateSlug);
                       return (
                         <a
                           key={dateSlug}
                           href={revealed ? `#/date/${dateSlug}` : undefined}
+                          onClick={revealed ? () => markDateVisited(dateSlug) : undefined}
                           aria-disabled={!revealed}
                           className={`group relative min-h-24 overflow-visible rounded-lg border p-2 transition-all duration-500 hover:z-20 sm:min-h-40 sm:rounded-[0.85rem] sm:p-4 ${
                             revealed
@@ -849,9 +883,9 @@ export default function App() {
                             <span className="text-[0.5rem] font-medium tracking-[0.08em] text-violet-100/65 sm:text-[0.62rem] sm:tracking-[0.26em]">
                               {month}
                             </span>
-                            {revealed ? (
+                            {visited ? (
                               <span className="h-1.5 w-1.5 rotate-45 bg-cyan-100 shadow-[0_0_9px_rgba(165,243,252,.9)]" />
-                            ) : (
+                            ) : !revealed ? (
                               <svg
                                 viewBox="0 0 24 24"
                                 fill="none"
@@ -863,6 +897,8 @@ export default function App() {
                                 <rect x="5" y="10" width="14" height="10" rx="2" />
                                 <path d="M8 10V7a4 4 0 0 1 8 0v3" />
                               </svg>
+                            ) : (
+                              <span className="h-2 w-2 rotate-45 border border-violet-200/35" />
                             )}
                           </div>
                           <span className="relative mt-4 block text-2xl font-light tracking-[-0.04em] text-white/95 sm:mt-6 sm:text-4xl">
@@ -1000,7 +1036,7 @@ export default function App() {
 
       <footer className="relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-3 px-5 py-9 text-[0.65rem] uppercase tracking-[0.2em] text-violet-100/30 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-12">
         <span>Flor Minute Confessions · A 36-day transmission</span>
-        <span>Made for moments of wonder</span>
+        <span>meow meow meowowowowow</span>
       </footer>
       <SpaceCat />
     </div>
