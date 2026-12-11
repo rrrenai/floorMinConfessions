@@ -103,6 +103,21 @@
   outline-offset: 3px;
 }
 
+.question-reveal.is-complete {
+  animation: question-reveal-glow 1400ms ease-in-out;
+}
+
+@keyframes question-reveal-glow {
+  45% {
+    border-color: rgb(165 243 252 / 0.55);
+    box-shadow:
+      0 0 0 1px rgb(165 243 252 / 0.2),
+      0 0 20px rgb(165 243 252 / 0.24),
+      0 0 40px rgb(139 92 246 / 0.16),
+      inset 0 1px 0 rgb(255 255 255 / 0.05);
+  }
+}
+
 .question-reveal__answer {
   position: relative;
   z-index: 0;

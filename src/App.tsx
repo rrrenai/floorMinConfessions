@@ -133,7 +133,7 @@ function HoldToRevealQuestion({ question }: { question: string }) {
   return (
     <button
       type="button"
-      className="question-reveal mt-5"
+      className={`question-reveal mt-5${revealed ? " is-complete" : ""}`}
       aria-label={
         revealed
           ? undefined
@@ -270,7 +270,7 @@ function SpaceCat() {
       idleTimer = window.setTimeout(() => {
         appeared.current = true;
         setVisible(true);
-      }, 8000);
+      }, 16000);
     };
     const handleActivity = () => scheduleAppearance();
 
@@ -1038,7 +1038,7 @@ export default function App() {
         <span>Flor Minute Confessions · A 36-day transmission</span>
         <span>meow meow meowowowowow</span>
       </footer>
-      <SpaceCat />
+      <SpaceCat key={selectedDate ? getDateSlug(selectedDate) : "calendar"} />
     </div>
   );
 }
