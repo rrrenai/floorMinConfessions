@@ -366,7 +366,7 @@
 }
 
 .space-cat--roll .space-cat__art {
-  animation: space-cat-roll 1.8s ease-in-out infinite;
+  animation: space-cat-roll 1.8s linear infinite;
 }
 
 .space-cat--play .space-cat__art {
@@ -457,15 +457,11 @@
 
 @keyframes space-cat-roll {
   0% {
-    transform: rotate(12deg);
-  }
-
-  50% {
-    transform: rotate(-12deg);
+    transform: rotate(0deg);
   }
 
   100% {
-    transform: rotate(12deg);
+    transform: rotate(360deg);
   }
 }
 
